@@ -1,5 +1,37 @@
 # Orchestration
 
+## Self-directed orchestration (no plan / contract / tasks set)
+
+Applies when the developer gives only a loose development instruction ("do item
+3", "optimize this") and the work has not gone through the plan → contract →
+tasks documents. (Developer decision, 2026-11-28.)
+
+- **Claude decides whether to orchestrate.** Judge by difficulty, size, risk
+  and efficiency. Small changes that take a few steps are done directly.
+  Larger or riskier work may be split and dispatched.
+- **Any permitted executor may help.** Codex and Cursor, Claude subagents, and
+  other Claude sessions already running on this machine can all take tasks.
+  Bringing in other executors is not mandatory; choose who does what by the
+  actual work. The executor, model and reasoning choices are Claude's to make
+  here (no prior approval needed); state them and the reason in the record and
+  the report. The approval requirement for execution-metadata revisions below
+  applies to frozen task documents only.
+- **The usual rules still apply.** Model selection (no `-fast` variants),
+  executor-specific model limits, pre-dispatch capability checks, the
+  supervisor, and "completion is not acceptance": review and verification stay
+  with Claude. Once a task is assigned to an executor, do not quietly do it
+  yourself or hand it to another one; reassign openly and record why.
+- **Keep a written record.** Write a short task document in the workspace's
+  plan location: the split, each task's executor / model / reasoning and
+  reason, dispatch times, results and review conclusions. Mark it as generated
+  in the title, e.g. `# [auto generated] <title>`, with one line saying it is
+  Claude's own execution record, not a developer-frozen plan.
+- **Archive it automatically when done.** When every task in it is finished
+  and verified, archive it under the workspace's plan-archive rules without
+  asking.
+
+## Delegation
+
 When delegating work:
 
 - use the Executor requested by the task;

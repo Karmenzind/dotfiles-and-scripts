@@ -8,6 +8,12 @@ Everything that is not specific to Claude Code lives there — planning behavior
 git conventions, tool resolution, executor selection, and configuration
 scoping. Only Claude-specific mechanics belong in this file.
 
+Machine-specific notes (for example, who actually uses this computer) live in
+`~/.claude/CLAUDE.local.md` on each machine. That file is not in the dotfiles
+repository, and Claude Code does not load it by itself, so it is imported here:
+
+@~/.claude/CLAUDE.local.md
+
 ## Plan mode
 
 - `planning.md` in the shared rules governs planning behavior. In Claude Code it

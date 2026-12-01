@@ -46,6 +46,17 @@ If extra changes are present that this agent did not make for the current task
 - Do not omit them on your own initiative, and do not include them on your
   own initiative. Wait for an explicit answer.
 
+The same applies when pushing. Before a push, check every repository in scope
+for uncommitted changes and for local commits that this session did not make.
+If there are any, name them and ask whether they belong in this push before
+pushing anything. Committing or pushing only this session's part and then
+reporting the rest afterwards is not an acceptable default, even when the
+request was "commit and push my changes", and even when another session has
+said it will handle its own files. (Observed 2026-11-27: asked to commit and
+push "the local updates", the agent pushed only its own files across three
+repositories and left other sessions' changes behind, listing them only in the
+report.)
+
 This does not override the rule against committing secrets. If an extra path
 looks like a secret, warn and keep it out.
 

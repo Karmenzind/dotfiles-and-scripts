@@ -22,6 +22,10 @@ English rule files in this repository.
   needed.
 - This style rule does not authorize sending messages; follow the user's
   instructions about recipients, content, and whether to send.
+- When the user has asked for a message to be sent and the instruction makes
+  the content clear, write it and send it without showing a draft first. Show
+  a draft and wait for approval only when the user asks to see one, or when
+  the content is not clear from the instruction. (User decision, 2026-11-27.)
 
 ## Chinese output
 

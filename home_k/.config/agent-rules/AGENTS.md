@@ -38,7 +38,7 @@ See:
 
 - `communication.md` — language and style for user-facing output and messages sent through the user's account
 - `executors.md` — enumerating executors and their models
-- `orchestration.md` — delegation, model selection, pre-dispatch checks
+- `orchestration.md` — self-directed orchestration without a plan set, delegation, model selection, pre-dispatch checks
 - `runtime.md` — running services and discovered runtime state
 - `browser.md` — browser verification capability
 - `planning.md` — planning-phase behavior and what counts as verified
