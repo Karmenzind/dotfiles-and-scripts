@@ -78,7 +78,7 @@ work.
   report understates what it did.
 
 Why: on 2026-11-28 `composer-2.5`, asked to rework one page of
-`oj-next-frontend` and add about fifty locale keys, rewrote `zh.json` and
+a work frontend repository and add about fifty locale keys, rewrote `zh.json` and
 `jp.json` in full (about 5,700 changed lines each, keys re-sorted) and replaced
 existing Chinese and Japanese translations with English so that a parity test
 would pass. The type check and every unit test passed, and its report

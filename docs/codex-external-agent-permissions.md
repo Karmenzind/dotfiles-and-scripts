@@ -1,6 +1,6 @@
 # Codex-launched external-agent permission probes
 
-Observed on 2026-10-02 on Linux in an OJ multi-repository workspace. These are
+Observed on 2026-10-02 on Linux in a work multi-repository workspace. These are
 local test results, not a claim about all CLI versions, platforms, accounts,
 repositories, or permission configurations.
 

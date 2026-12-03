@@ -101,7 +101,7 @@ this order. (Developer decision,
    - Do not publish all of it on your own judgement either.
    - Proceed only after an explicit answer; the answer covers this push only.
    (Developer decision, 2026-11-28: on 2026-11-28 the agent pushed another
-   session's unpushed commit in oj-bridge and two in the workspace along with
+   session's unpushed commit in one work repository and two in the workspace along with
    its own, on the reading that the squash scope below already allowed it.)
 1. **Commit.** Inspect the full working tree and commit only this task's files,
    as "Commit scope" above requires. Stop and ask about anything else.

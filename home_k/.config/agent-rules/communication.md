@@ -56,7 +56,7 @@ not tell which files these were.)
 - The first time a reply mentions a file, script, endpoint, scheduled job,
   table, environment variable, or branch, give its concrete identifier:
   - file or script: repository plus repository-relative path, e.g.
-    `oj-next` `scripts/temp/202611/backfill_site_projects.py`;
+    `my-service` `scripts/temp/202611/backfill_orders.py`;
   - endpoint: method and path;
   - job: the scheduler and the job name;
   - table, column, env var, branch: the exact name.
