@@ -785,7 +785,23 @@ function __getCarapaceInitScript {
     if ($LASTEXITCODE -ne 0) {
         throw "carapace initialization exited with code $LASTEXITCODE."
     }
-    return $carapaceInit | Out-String
+    $carapaceInit = $carapaceInit | Out-String
+
+    # Carapace's file completion ignores Windows-style paths (`D:\x`, `.\x`,
+    # `dir\x`, `~\x`) and returns no candidates; the generated completer then
+    # returns "" to block PowerShell's own file completion, so Tab does nothing.
+    # Fall back to PowerShell filename completion when carapace has no answer.
+    # See docs/windows-powershell-completion.md.
+    $blockDefault = 'return "" # prevent default file completion'
+    if ($carapaceInit.Contains($blockDefault)) {
+        $carapaceInit = $carapaceInit.Replace(
+            $blockDefault,
+            'return [CompletionCompleters]::CompleteFilename($wordToComplete)'
+        )
+    } else {
+        Write-Warning "carapace integration changed; Windows path fallback not applied."
+    }
+    return $carapaceInit
 }
 
 function __getConfiguredCompletionMode {
