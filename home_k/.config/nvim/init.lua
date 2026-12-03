@@ -544,6 +544,72 @@ require("lazy").setup({
                 }
             end,
             config = function(_, opts)
+                -- Fixed Dark+-style colors, isolated to Telescope preview windows.
+                local preview_ns = vim.api.nvim_create_namespace("TelescopeReadablePreview")
+                local function style_telescope_preview()
+                    local colors = {
+                        Normal = { fg = "#d4d4d4", bg = "#1e1e1e", ctermfg = 252, ctermbg = 234 },
+                        Comment = { fg = "#a0a0a0", ctermfg = 248, italic = false },
+                        String = { fg = "#ce9178", ctermfg = 173 },
+                        Number = { fg = "#b5cea8", ctermfg = 151 },
+                        Constant = { fg = "#4fc1ff", ctermfg = 81 },
+                        Identifier = { fg = "#9cdcfe", ctermfg = 153 },
+                        Function = { fg = "#dcdcaa", ctermfg = 187 },
+                        Keyword = { fg = "#c586c0", ctermfg = 176 },
+                        Type = { fg = "#4ec9b0", ctermfg = 79 },
+                        PreProc = { fg = "#c586c0", ctermfg = 176 },
+                        Special = { fg = "#d7ba7d", ctermfg = 180 },
+                        Delimiter = { fg = "#d4d4d4", ctermfg = 252 },
+                        Error = { fg = "#f48771", ctermfg = 210, underline = true },
+                        Todo = { fg = "#ffffff", bg = "#3a3d41", ctermfg = 15, ctermbg = 237, bold = true },
+                        CursorLine = { bg = "#30343b", ctermbg = 236 },
+                        LineNr = { fg = "#a0a0a0", bg = "#1e1e1e", ctermfg = 248, ctermbg = 234 },
+                        Search = { fg = "#ffffff", bg = "#614e00", ctermfg = 15, ctermbg = 58 },
+                        Visual = { bg = "#264f78", ctermbg = 24 },
+                    }
+                    local links = {
+                        NormalFloat = "Normal", TelescopePreviewNormal = "Normal", EndOfBuffer = "Normal",
+                        TelescopePreviewLine = "CursorLine", TelescopePreviewMatch = "Search", NonText = "LineNr",
+                        Character = "String", Boolean = "Constant", Float = "Number", SpecialChar = "Special",
+                        Statement = "Keyword", Conditional = "Keyword", Repeat = "Keyword", Exception = "Keyword",
+                        StorageClass = "Type", Structure = "Type", Typedef = "Type", Tag = "Type",
+                        Include = "PreProc", Define = "PreProc", Macro = "PreProc", PreCondit = "PreProc",
+                        Label = "Keyword", Title = "Function", Underlined = "Identifier", SpecialComment = "Comment",
+                    }
+                    for name, color in pairs(colors) do vim.api.nvim_set_hl(preview_ns, name, color) end
+                    for name, target in pairs(links) do vim.api.nvim_set_hl(preview_ns, name, colors[target]) end
+                    local captures = {
+                        variable = "Identifier", property = "Identifier", constant = "Constant", module = "Include",
+                        namespace = "Include", string = "String", character = "Character", boolean = "Boolean",
+                        number = "Number", float = "Float", type = "Type", attribute = "PreProc",
+                        ["function"] = "Function", constructor = "Function", operator = "Delimiter",
+                        keyword = "Keyword", punctuation = "Delimiter", comment = "Comment",
+                        markup = "Special", text = "Normal", tag = "Tag", label = "Label",
+                    }
+                    -- Override language-specific captures too, so a random global
+                    -- theme cannot leave low-contrast syntax in the fixed preview.
+                    for name in pairs(vim.api.nvim_get_hl(0, {})) do
+                        local root = name:match("^@([%w_]+)")
+                        if captures[root] then
+                            local target = captures[root]
+                            vim.api.nvim_set_hl(preview_ns, name, colors[target] or colors[links[target]])
+                        end
+                    end
+                    for _, win in ipairs(vim.api.nvim_list_wins()) do
+                        if vim.wo[win].winhighlight:find("Normal:TelescopePreviewNormal", 1, true) then
+                            vim.api.nvim_win_set_hl_ns(win, preview_ns)
+                        end
+                    end
+                end
+                local preview_group = vim.api.nvim_create_augroup("TelescopeReadablePreview", { clear = true })
+                vim.api.nvim_create_autocmd("User", {
+                    group = preview_group, pattern = "TelescopePreviewerLoaded", callback = style_telescope_preview,
+                })
+                vim.api.nvim_create_autocmd("ColorScheme", {
+                    group = preview_group, callback = style_telescope_preview,
+                })
+                style_telescope_preview()
+
                 local telescope = require("telescope")
                 telescope.setup(opts)
                 -- 2026 实践：显式加载已安装的扩展
@@ -1011,8 +1077,14 @@ local function set_color_scheme(cname)
     vim.cmd("colorscheme " .. chosen)
 end
 
+local function rchoose(items)
+    -- LuaJIT's unseeded math.random repeats across fresh Neovim processes.
+    -- Use Neovim's seeded generator without resetting plugin Lua PRNG state.
+    return items[vim.fn.rand() % #items + 1]
+end
+
 local function random_set_colo(themes)
-    set_color_scheme(themes[math.random(1, #themes)])
+    set_color_scheme(rchoose(themes))
 end
 
 local fit_cs_grp = vim.api.nvim_create_augroup("fit_colorscheme", { clear = true })
@@ -1249,10 +1321,18 @@ if my_fuzzy_tool == "fzf" then
     end
 
     local use_tmux = false
-    if not is_win and not vim.g.vscode and vim.env.TMUX ~= nil then
-        local ver_str = vim.fn.system("tmux -V"):match("[%d%.]+")
-        if ver_str and tonumber(ver_str) and tonumber(ver_str) >= 3.2 then
-            use_tmux = true
+    -- A GUI or long-lived shell can inherit TMUX after its server has gone.
+    -- Version detection alone succeeds even when no popup can be displayed.
+    if not is_win and not vim.g.vscode and not vim.g.neovide
+        and vim.env.TMUX and vim.env.TMUX ~= ""
+        and vim.env.TMUX_PANE and vim.env.TMUX_PANE ~= ""
+        and vim.fn.executable("tmux") == 1 then
+        local version = vim.fn.system({ "tmux", "-V" })
+        local version_ok = vim.v.shell_error == 0
+        local major, minor = version:match("(%d+)%.(%d+)")
+        if version_ok and major and (tonumber(major) > 3 or tonumber(major) == 3 and tonumber(minor) >= 2) then
+            local pane = vim.fn.system({ "tmux", "display-message", "-p", "-t", vim.env.TMUX_PANE, "#{pane_id}" })
+            use_tmux = vim.v.shell_error == 0 and vim.trim(pane) == vim.env.TMUX_PANE
         end
     end
 
@@ -1347,6 +1427,8 @@ local function mp_get_browser()
     if is_win then
         local p = [[C:\Program Files\Google\Chrome\Application\chrome.exe]]
         return vim.fn.glob(p) ~= "" and p or nil
+    elseif is_macos then
+        return vim.fn.expand("~/.local/bin/open-browser")
     end
     for _, p in ipairs({ "google-chrome", "google-chrome-stable", "chromium", "firefox" }) do
         if vim.fn.executable(p) == 1 then
@@ -1356,35 +1438,126 @@ local function mp_get_browser()
     return nil
 end
 
-local function mp_stop_mdkite()
-    local ok, mdkite = pcall(require, "mdkite")
-    if ok and (mdkite._server_instance or mdkite._is_primary ~= nil) then
-        mdkite.stop()
-    end
-end
-
-local function mp_stop_tmux_mlp()
+local function mp_mlp_panes()
+    local result = {}
     if not vim.env.TMUX then
-        return
+        return result
     end
     local panes = vim.fn.systemlist({ "tmux", "list-panes", "-a", "-F", "#{pane_id}\t#{pane_start_command}" })
     if vim.v.shell_error ~= 0 then
-        return
+        return result
     end
     for _, line in ipairs(panes) do
         local pane, command = line:match("^(%%[%d]+)\t(.*)$")
         local is_mlp_preview = command
-            and command:match("%f[%w]mlp%f[%W]")
-            and (command .. " "):match("%-p%s+13333%s")
+            and command:match("^mlp %-%-no%-browser %-p 13333 %-o ")
         if pane and is_mlp_preview then
-            vim.fn.system({ "tmux", "kill-pane", "-t", pane })
+            table.insert(result, pane)
         end
     end
+    return result
 end
 
-local function mp_stop_active_preview()
-    mp_stop_mdkite()
-    mp_stop_tmux_mlp()
+-- Use a separate bounded RPC client: an unresponsive editor must not hang the
+-- picker, and stopping a preview must never terminate its hosting editor.
+local function mp_remote_preview(address, stop)
+    local code = 'local m=package.loaded["mdkite"]; local s=m and m._server_instance; '
+        .. 'if not s or s.port~=13333 then return "absent" end; '
+        .. (stop and 'm.stop(); ' or '') .. 'return "preview"'
+    local expr = "luaeval('(function() " .. code .. " end)()')"
+    local ok, result = pcall(function()
+        return vim.system({ vim.v.progpath, "--server", address, "--remote-expr", expr }, { text = true }):wait(1000)
+    end)
+    return ok and result.code == 0 and vim.trim(result.stdout or "") == "preview"
+end
+
+local function mp_remote_previews()
+    local addresses, found = {}, {}
+    local patterns = {
+        vim.fn.stdpath("run") .. "/nvim.*",
+        vim.fn.stdpath("run") .. "/nvim.*/0",
+        vim.fn.stdpath("run") .. "/nvim.*/*",
+        vim.fn.fnamemodify(vim.v.servername, ":h") .. "/nvim.*",
+        (vim.env.TMPDIR or "/tmp") .. "/nvim.*/nvim.*/*",
+    }
+    if is_win then
+        patterns = { [[\\.\pipe\nvim.*]] }
+    end
+    for _, pattern in ipairs(patterns) do
+        for _, address in ipairs(vim.fn.glob(pattern, false, true)) do
+            if address ~= vim.v.servername and not addresses[address] then
+                addresses[address] = true
+                if mp_remote_preview(address, false) then
+                    table.insert(found, address)
+                end
+            end
+        end
+    end
+    return found
+end
+
+local function mp_port_free()
+    local tcp = (vim.uv or vim.loop).new_tcp()
+    if not tcp then return false end
+    local bound = tcp:bind("0.0.0.0", 13333)
+    local listening = bound and tcp:listen(1, function() end)
+    tcp:close()
+    return not not listening
+end
+
+local function mp_prepare_preview(launch)
+    local mdkite = package.loaded["mdkite"]
+    local local_active = mdkite and mdkite._server_instance ~= nil
+    local panes = mp_mlp_panes()
+    local jobs = {}
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf)
+            and vim.api.nvim_buf_get_name(buf):match(":mlp %-%-no%-browser %-p 13333 %-o ") then
+            local job = vim.b[buf].terminal_job_id
+            if job and vim.fn.jobwait({ job }, 0)[1] == -1 then
+                table.insert(jobs, job)
+            end
+        end
+    end
+    local occupied = not mp_port_free()
+    local remote = occupied and not local_active and #panes == 0 and #jobs == 0 and mp_remote_previews() or {}
+    if not local_active and #panes == 0 and #jobs == 0 and not occupied then
+        launch()
+        return
+    end
+    if not local_active and #panes == 0 and #jobs == 0 and #remote == 0 then
+        echo_warn("Port 13333 is occupied, but its preview owner could not be identified. Stop it in its original editor.")
+        return
+    end
+    -- Use the native command line, not vim.ui.input's plugin-provided popup.
+    vim.fn.inputsave()
+    local ok, answer = pcall(vim.fn.input, {
+        prompt = "An existing Markdown preview is running. Stop it and start this file? [y/N]: ",
+        cancelreturn = "n",
+    })
+    vim.fn.inputrestore()
+    vim.cmd("redraw")
+    if not ok or vim.trim(answer):lower() ~= "y" then return end
+    if local_active then mdkite.stop() end
+    for _, job in ipairs(jobs) do vim.fn.jobstop(job) end
+    for _, address in ipairs(remote) do
+        if not mp_remote_preview(address, true) then
+            echo_warn("Could not stop the preview in " .. address)
+            return
+        end
+    end
+    for _, pane in ipairs(panes) do
+        vim.fn.system({ "tmux", "kill-pane", "-t", pane })
+        if vim.v.shell_error ~= 0 then
+            echo_warn("Could not stop preview pane " .. pane)
+            return
+        end
+    end
+    if not vim.wait(1500, mp_port_free, 50) then
+        echo_warn("Port 13333 is still occupied; the new preview was not started.")
+        return
+    end
+    launch()
 end
 
 local function mp_app_available(exe, mac_app)
@@ -1434,7 +1607,8 @@ local function markdown_preview_picker()
         echo_warn("Only support markdown")
         return
     end
-    local path = vim.fn.expand("%")
+    local bufnr = vim.api.nvim_get_current_buf()
+    local path = vim.fn.expand("%:p")
 
     -- every supported tool is always listed; `available` decides whether it can
     -- actually be launched, so the list also documents what is supported here
@@ -1511,8 +1685,11 @@ local function markdown_preview_picker()
         end
         -- Never retarget or reuse the previous web preview. Starting from a
         -- stopped server avoids stale content when switching Markdown files.
-        mp_stop_active_preview()
-        c.launch()
+        mp_prepare_preview(function()
+            if vim.api.nvim_buf_is_valid(bufnr) then
+                vim.api.nvim_buf_call(bufnr, c.launch)
+            end
+        end)
     end)
 end
 
@@ -2235,10 +2412,6 @@ end
 
 -- FIXME (k): <2024-05-02 22:24>
 -- require("ufo").setup({ close_fold_kinds_for_ft = { "imports", "comment" }, fold_virt_text_handler = ufo_handler })
-
-local function rchoose(l)
-    return l[math.random(1, #l)]
-end
 
 if vim.g.colors_name == nil then
     if load_extra_colors then
