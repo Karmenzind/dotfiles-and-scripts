@@ -29,6 +29,28 @@ Project and repository rules always remain authoritative for project-specific be
 - Use current executor capability metadata rather than assumptions when planning delegation.
 - Report conflicts between these rules and repository-local rules instead of silently resolving them.
 
+## Content boundary: no work-project content
+
+These rules live in a public personal dotfiles repository. Never write the
+actual content of an employer's business or work projects into them, or into
+any other file in that repository (agent entry points, docs, commit messages).
+This covers, for example:
+
+- company, client, product, project, and repository names;
+- business concepts, workflows, and domain terms;
+- versions, identifiers, environment variable names, hostnames, paths, and
+  data taken from work code or systems.
+
+Rules about *how to treat* work projects are welcome: how to approach an
+unfamiliar company codebase, when to ask before acting, where project-local
+rules take precedence, and similar process guidance. When a rule comes from an
+incident in a work project, keep only the behavior: describe what the agent
+did and what it should have done, with generic placeholders ("a work
+repository", "a version the user named", "a feature flag"), and leave out what
+the project is or does. Facts that only make sense for one work project belong
+in that project's own repository or in machine-local files outside this
+repository.
+
 ## Language
 
 Write these rules in English, including any rule extracted here from an

@@ -80,10 +80,15 @@ Things that **are** reasons to stop and ask:
 - anything destructive or outward-facing: pushing, deleting, touching a shared
   database or a production system;
 - a trade-off where two defensible answers lead to materially different work,
-  and the frozen documents do not choose between them.
+  and the frozen documents do not choose between them;
+- evidence that contradicts a fact the user stated, where the difference changes
+  the work (see `planning.md`, "When the evidence contradicts what the user
+  said"). Do not dispatch on an assumed reading.
 
 When in doubt, prefer acting and reporting the judgment over stalling. A
-recorded judgment I can overturn costs less than an idle orchestrator.
+recorded judgment I can overturn costs less than an idle orchestrator. This
+applies to judgments made within the user's stated facts, not to replacing a
+fact that the evidence contradicts.
 
 ## Pre-dispatch checks
 

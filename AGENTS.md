@@ -15,6 +15,7 @@
 - `home_k/.config/agent-rules/` holds the shared, agent-agnostic personal rule set, symlinked to `~/.config/agent-rules/`. It is listed in `SYMLINK_AS_DIR` so the whole directory is linked as one unit.
 - `home_k/.claude/CLAUDE.md` and `home_k/.codex/AGENTS.md` are entry points only. They point at the shared rules and carry nothing but genuinely agent-specific mechanics; anything applying to more than one agent belongs in `agent-rules/`.
 - Keep the rule files listed explicitly in `symlink.py`'s common `TO_SYNC`. Only the Linux branch walks the whole `home_k` tree; Windows and macOS sync an explicit set, so an unlisted file is silently skipped there.
+- This repository is public. Never record the actual content of work or employer projects here (names, business concepts, versions, identifiers, paths); rules about how to treat work projects are fine. See "Content boundary" in `home_k/.config/agent-rules/AGENTS.md`.
 
 ## Windows setup
 

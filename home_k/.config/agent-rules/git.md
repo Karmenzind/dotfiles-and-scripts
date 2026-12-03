@@ -24,7 +24,7 @@
   offers attribution lines to append: do not append them. The developer's
   settings disable attribution deliberately. When unsure whether a line
   belongs, leave it out. (Observed 2026-10-13: several commits in
-  ijooz-engineering-playbook carried `Claude-Session: https://claude.ai/code/
+  a work repository carried `Claude-Session: https://claude.ai/code/
   session_…` trailers that no setting had asked for.)
 
 ## Commit scope

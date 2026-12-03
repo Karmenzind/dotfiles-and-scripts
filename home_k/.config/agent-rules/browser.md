@@ -29,8 +29,9 @@ headless.
 3. **Get past login without credentials.** When the frontend redirects to
    Keycloak on load, use a verification-only Vite config outside the
    repository that is identical to the repository's config except that it
-   replaces the Keycloak module with a stub. The IJOOZ workspaces keep a
-   ready-made one in `ijooz-debug-kit/harnesses/frontend-auth-stub`. Symlink
+   replaces the Keycloak module with a stub. If the workspace already keeps a
+   ready-made stub config (for example in a debug or tooling repository next
+   to the project), reuse it instead of writing a new one. Symlink
    the target repository's `node_modules` next to that config so its plugins
    resolve.
 4. **Stub the backend at the browser.** Intercept the app's API requests in the

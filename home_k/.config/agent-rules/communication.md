@@ -35,8 +35,8 @@ When writing to the user in Chinese:
   across a desk.
 - **Never coin words.** Do not invent compact jargon for a concept that plain
   words can state. If a term is not in common use, spell out the action
-  instead. (Observed 2026-08-29: "回冲" was coined for "退款时把已发的积分扣
-  回来" and the user could not tell what it meant.)
+  instead. (Observed 2026-08-29: the agent coined a two-character term for a
+  multi-step business operation, and the user could not tell what it meant.)
 - **Never mirror English grammar.** Do not produce sentences that are
   word-by-word translations of an English structure. If a sentence reads like
   translated documentation rather than natural Chinese, rewrite it.
