@@ -21,6 +21,17 @@ repository, and Claude Code does not load it by itself, so it is imported here:
   for approval to start, unless the user has asked to begin.** Finishing the
   plan file and saying so is the end of the turn.
 
+## 内置子代理只做短任务（2026-12-04）
+
+规则本身在共享规则 `rmux.md`「When to use it」。在 Claude Code 里这样落地：
+
+- 内置子代理（`Agent` 工具）跑起来之后，编排端只能等它的最终报告或取消，看不到它停在哪一步，
+  也插不了话。所以它只用于几分钟内结束的任务，或者只读的查找、阅读类任务。
+- 预计超过约 10 分钟的实现任务、要跑完整测试或构建的任务、中途可能要看进度或补一句话的任务，
+  不用内置子代理：在 rmux 会话里启动命令行执行器（`claude -p`、`codex exec`、`cursor-agent`），
+  或者在用 `rmux claude` 启动的会话里用 teammate。
+- 这只决定执行器在哪里跑。任务指定的 Executor 和 Model 不因此改变。
+
 ## Executor 额度用尽时的一小时等待（2026-10-29）
 
 规则本身在共享规则 `orchestration.md`「Executor quota runs out mid-run」。在 Claude Code 里这样落地：

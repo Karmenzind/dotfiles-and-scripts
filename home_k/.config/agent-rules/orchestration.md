@@ -39,7 +39,12 @@ When delegating work:
 - do not replace Codex with Claude, Cursor with Codex, or any other Executor without an explicit execution-metadata revision; the one standing exception is an exhausted usage quota, under the conditions in "Executor quota runs out mid-run" below;
 - if the selected Executor cannot be invoked, stop and report the constraint;
 - Executor completion does not imply task acceptance;
-- review and verification remain the Orchestrator's responsibility.
+- review and verification remain the Orchestrator's responsibility;
+- start an executor task expected to run longer than about 10 minutes, or one
+  that may need to be looked at or spoken to midway, in an RMUX session rather
+  than through a path that only returns a final report (`rmux.md`, "When to
+  use it"). This chooses where the executor runs; it does not change which
+  Executor or Model performs the task.
 
 ## Model selection
 
@@ -190,7 +195,9 @@ nobody will give, and nothing distinguishes them unless someone looks.
   under 15 minutes are not polled.
 - **What a check looks at.** Whether the executor is still alive, whether its
   output or working tree is changing, whether it is consuming CPU, and whether
-  it is waiting on input, authentication, permissions, or quota. Report how
+  it is waiting on input, authentication, permissions, or quota. For a task
+  running in an RMUX pane, read the pane itself (`rmux.md`, "How to drive a
+  session"): it shows which step the executor is in. Report how
   long the task has been running, not merely "still running". Several
   executors write their output only at the end, so empty output alone is not
   evidence of a hang; unchanged output *and* no CPU progress is.
