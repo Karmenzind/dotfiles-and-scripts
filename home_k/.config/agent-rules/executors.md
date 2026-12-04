@@ -3,7 +3,9 @@
 Current executor capabilities are stored outside this rule repository as runtime state.
 
 Cache: `~/.config/agent-runtime/executors.json`, written by
-`~/.config/agent-runtime/refresh-executors.sh`. Refresh policy: **at most one
+`~/.config/agent-rules/refresh-executors.sh` (this directory; on Windows run it
+from Git Bash). The script is shared; the cache directory is per machine and is
+never committed. Refresh policy: **at most one
 fetch per calendar day, performed lazily by the agent that needs it** — no
 cron/scheduled job (developer instruction, 2026-08-29).
 
