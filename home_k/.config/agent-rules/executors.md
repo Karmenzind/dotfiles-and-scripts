@@ -16,6 +16,20 @@ Before planning work that may delegate to another Executor:
 3. refresh immediately when actual behavior contradicts cached metadata,
    regardless of the date.
 
+What `refresh-executors.sh` does (no arguments; each step replaces its output
+only on success, so a failed refresh leaves the previous cache intact — check
+`refreshed_at` before trusting it):
+
+- `agent --list-models` (the full list) → `cursor-models.txt`;
+- the official Codex CLI models page
+  `https://learn.chatgpt.com/docs/models?surface=cli` → `codex-models-page.html`
+  snapshot; ids matched by regex → `codex-models.txt`. These are candidates
+  only: page link slugs and duplicate spellings slip through, so confirm an id
+  with `codex exec -m <id> -s read-only` before dispatching;
+- assembles `executors.json`: `refreshed_at`, versions, model lists,
+  `account_constraints` (always written empty — an empty list means nothing is
+  recorded, not that nothing applies) and the standing constraints.
+
 The full procedure, per-executor commands, and failure catalogue live in
 the engineering playbook repository, in
 `skills/executor-model-discovery.md`; follow that skill when dispatching.
