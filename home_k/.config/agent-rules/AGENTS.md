@@ -62,6 +62,7 @@ See:
 - `executors.md` — enumerating executors and their models
 - `orchestration.md` — self-directed orchestration without a plan set, delegation, model selection, pre-dispatch checks
 - `runtime.md` — running services and discovered runtime state
+- `rmux.md` — proactive programmable terminal automation and agent session management
 - `browser.md` — browser verification capability
 - `planning.md` — planning-phase behavior and what counts as verified
 - `git.md` — commit messages, commit scope, pushing, branching

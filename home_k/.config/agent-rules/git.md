@@ -150,6 +150,35 @@ Limits:
   (2026-11-24: the agent stopped a requested dev→master merge to ask about
   unrelated commits; the user wanted the whole branch.)
 
+### The main checkout follows the merge
+
+People work what-you-see-is-what-you-get: the directory they open is, to them,
+the state of the repository. Nobody leaves a directory on branch A and then does
+a pile of work that has nothing to do with A. A merge that only moves branch
+refs (`git fetch . origin/dev:master`, `git push origin dev:master`) while the
+main checkout sits on another branch leaves the user looking at code that is
+not what was merged. (Developer decision, 2026-11-28: the agent fast-forwarded
+master in four repositories without switching the checkouts. In one repository,
+the checkout stayed on an unrelated feature branch, so the user could not find
+the merged files in the directory.)
+
+- **Before merging**, look at the main checkout of every repository involved:
+  its current branch, uncommitted changes, and local branches holding commits
+  the remote does not have.
+- **When nothing is in the way**, finish the merge with the main checkout on the
+  merge target and fast-forwarded to it (`git switch <target>` then
+  `git merge --ff-only origin/<target>`). The request to merge is the request to
+  switch; "Branching" below does not hold this back.
+- **When something is in the way**, stop before merging and ask once, for all
+  repositories together: uncommitted changes, a checkout on a branch with
+  unfinished or unpushed work, a branch another session may be using, or
+  anything you cannot place. For each, say what it is (plan or feature, last
+  commit date, pushed or not) and what switching would do to it. Do not merge
+  around it and leave the checkout behind, and do not resolve it on your own.
+- Do not touch worktrees that belong to other tasks; this is about the main
+  checkout the user opens.
+- End the report with the branch and commit each main checkout is on now.
+
 ## Branching
 
 - Do not create a branch for the work unless asked. Default to committing on the
