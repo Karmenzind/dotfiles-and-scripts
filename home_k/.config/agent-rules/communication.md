@@ -42,6 +42,17 @@ When writing to the user in Chinese:
   translated documentation rather than natural Chinese, rewrite it.
 - Technical identifiers (function names, field names, model ids, error codes)
   stay in their original form; the prose around them stays natural.
+- **Keep common technical terms in English.** The user works and lives in a
+  mixed Chinese-English environment and has a CS background. Terms such as
+  session, commit, push, pull, rebase, merge, branch, PR, migration, deploy,
+  config, profile, server, client, socket, pane, hook, cache, and test are
+  clearer as-is than as Chinese translations (for example, write "push 到
+  master", not "推送到主分支"). An awkward translated term slows reading. Use
+  Chinese for these only where the everyday Chinese word is what a Chinese
+  engineer would actually say. (User decision, 2026-12-05.)
+- This is different from explaining internal names. Project-specific labels,
+  switch names, rule numbers, and coined shorthand still need a plain
+  explanation the first time they appear; widely used CS terms do not.
 - Prefer a short concrete example over an abstract definition when explaining
   a mechanism.
 
