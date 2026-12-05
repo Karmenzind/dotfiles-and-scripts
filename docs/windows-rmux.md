@@ -50,8 +50,14 @@ Changes made for 0.11.0:
   wildcard-only `terminal-features` entry also matches the empty outer `TERM`
   (see `apply_terminal_feature_options` in
   `crates/rmux-server/src/outer_terminal/features.rs`). `.rmux.conf` now
-  appends `*:cstyle` behind the `USERPROFILE` guard, and the profile wrapper no
-  longer adds `-T cstyle`.
+  sets `terminal-features[50]` to `*:cstyle` behind the `USERPROFILE` guard,
+  and the profile wrapper no longer adds `-T cstyle`.
+- The fixed index keeps reloads idempotent. The 0.11.0 default value is not
+  empty: indices 0-2 hold `xterm*:clipboard:ccolour:cstyle:focus:title`,
+  `screen*:title`, and `rxvt*:ignorefkeys`. `set -g terminal-features ...`
+  without an index replaces all three, and `-as` appends a duplicate on every
+  `source-file`. Index 50 leaves room for future defaults; re-check
+  `show-options -g terminal-features` on an empty config after upgrades.
 - The `$PSHOME` PATH workaround now also covers 0.11.0, which still rejects
   `%LOCALAPPDATA%\Microsoft\WindowsApps` aliases (`crates/rmux-os/src/shell.rs`).
 
@@ -65,8 +71,10 @@ Verified on this host with fresh isolated servers:
   already on PATH), so the wrapper's PATH change is a no-op here and the
   with/without-PATH comparison for MSIX is **not verified** on 0.11.0.
 - The root-table `C-d` binding is still loaded.
-- Each `source-file` reload appends another `*:cstyle` entry, matching tmux
-  `-as` semantics; duplicates are harmless.
+- After three `source-file` reloads, `show-options -g terminal-features` still
+  shows the three defaults plus a single `[50] *:cstyle`. A client attached
+  after the reloads still reports `cstyle`; a control server whose config
+  lacks this line gives an empty-`TERM` client no `cstyle`.
 
 **Not verified** on 0.11.0 (need a person at the keyboard): the visible cursor
 shapes in PSReadLine Vi modes and Neovim, physical Ctrl+D, and physical
@@ -260,7 +268,7 @@ Its outer `TERM` is also empty, and in 0.9.1/0.10.0
 
 RMUX 0.11.0 still omits `cstyle` from auto-detection, but lets wildcard-only
 `terminal-features` entries match the empty `TERM`. `.rmux.conf` therefore
-appends `*:cstyle` behind the `USERPROFILE` guard; RMUX then uses its built-in
+sets `terminal-features[50]` to `*:cstyle` behind the `USERPROFILE` guard; RMUX then uses its built-in
 `Ss`/`Se` templates to relay the pane's recorded cursor style to Windows
 Terminal. This replaced the earlier profile wrapper that added `-T cstyle` for
 0.9.1 and 0.10.0 only; those versions are no longer handled. Verify with
