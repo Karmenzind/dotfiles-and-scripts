@@ -40,11 +40,72 @@ When delegating work:
 - if the selected Executor cannot be invoked, stop and report the constraint;
 - Executor completion does not imply task acceptance;
 - review and verification remain the Orchestrator's responsibility;
+- state in every brief which tests the executor must run (paths or a command,
+  and roughly how long they take), chosen from what the task's change can
+  affect. Never write "run all tests" by default, and do not let each task
+  trigger the repository's full suite: the full suite runs once per
+  repository for the whole run, by the orchestrator, before the work is
+  published. Between tasks, check only that the tree still builds. Follow the
+  project's own test-scope rule when it has one. (Developer decision,
+  2026-12-05, after orchestrated runs spent most of their waiting time on
+  repeated full-suite runs.)
 - start an executor task expected to run longer than about 10 minutes, or one
   that may need to be looked at or spoken to midway, in an RMUX session rather
   than through a path that only returns a final report (`rmux.md`, "When to
   use it"). This chooses where the executor runs; it does not change which
   Executor or Model performs the task.
+
+## Several sessions working in parallel
+
+Applies when work is spread over more than one session, on one machine or
+several. (Developer decision, 2026-12-05, after sessions that were meant to
+run in parallel kept stopping to wait for each other's pushes.)
+
+- **One repository, one writing session at a time.** Split work by repository,
+  not by feature. If you need a change in a repository another session is
+  writing, give that session a written, frozen description of the change and
+  work on something else. When splitting, check whether any repository has
+  been given to more than one session.
+- **Agree on shared, sequential resources before anyone starts**: numbered
+  migrations, code or ID ranges, registry names. The session that owns the
+  repository creates the migrations, in order.
+- **Depend on a frozen interface, not on pushed code.** Once a signature,
+  payload or name is agreed, develop and test against a stub of the other
+  side. Do not make your next step wait for another session's push; only the
+  final integration check needs the real code.
+- **Hand off on the same machine through a local branch or worktree**, not a
+  push.
+- **Hand off between machines through the shared branch, under the normal
+  push rules** in `git.md`. Do not push work branches for handoff (considered
+  and declined, 2026-12-05). Plan the split so this is needed at integration,
+  not mid-task.
+- Follow the project's own rule on this when it has one.
+
+### A decision for the user is asked in one session only
+
+When something needs the user's decision and more than one session knows about
+it, exactly one session describes it in full, lists the options and asks. Every
+other session stays out of it. (Developer instruction, 2026-12-05: several
+sessions each retold the same question with their own list of options, and the
+conversations became impossible to follow.)
+
+- **The asking session is the one where the question arose**: the session
+  whose work produced it. If that is unclear, the sessions agree on one before
+  anyone asks. Passing the question to another session moves the asking with
+  it only when the message says so; a message that reports a pending question
+  must name the session that is asking the user.
+- **Every other session says nothing about it**: no retelling, no options, no
+  recommendation, no "which do you prefer". This holds even when its own work
+  touches the same question.
+- **The one exception is a session blocked by the answer.** It may say so in
+  one line, naming the asking session and the subject and nothing more, for
+  example: "Session foobar is waiting for your answer on X and Y." Then it
+  carries on with whatever is not blocked.
+- **A session that is told about a question another session is already asking
+  does not ask it again.** If it has facts the asking session lacks, it sends
+  them to that session, not to the user.
+- **The asking session passes the answer on** to the sessions that need it.
+  The others act on that; they do not ask the user to confirm it.
 
 ## Model selection
 

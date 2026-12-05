@@ -122,6 +122,85 @@ flags and omits the `--wait*` ones, which nevertheless work.
 - Encapsulate repeated interactions in a script or the RMUX SDK when that
   saves tool calls. The SDK was not exercised here.
 
+### Dispatching a command-line executor (used 2026-12-05)
+
+The sequence that worked for one Codex implementation task, its review-fix
+round, a Claude read-only review and a Claude frontend task, all in zsh:
+
+```sh
+rmux new-session -d -s t9 -c <worktree>
+rmux select-pane -t t9 -T t9-codex
+rmux send-keys -t t9 -- "codex exec -m <model> -c model_reasoning_effort=<effort> -s workspace-write \"\$(cat <brief>)\" < /dev/null 2>&1 | tee <log>; echo DONE_\$((40+2)) rc=\${pipestatus[1]}" Enter
+rmux wait-pane -t t9 --next-text DONE_42 --timeout 60m --json   # in the background, right away
+```
+
+- **Pass the brief from a file** with `"$(cat brief)"`. The command line
+  stays short, and nothing in the brief can be mistaken for the marker.
+- **Never use a word from the brief as the completion marker.** `codex exec`
+  prints the whole prompt when it starts, so a marker the brief asks the
+  executor to print appears on screen at once. Use a marker the shell computes
+  after the executor exits (`DONE_$((40+2))`).
+- **Take the executor's own exit status through `tee`.** zsh:
+  `${pipestatus[1]}`; bash: `${PIPESTATUS[0]}`. `$?` is `tee`'s.
+- **Start the wait before the marker can appear.** `--next-text` only matches
+  output printed after the wait starts. Run it in the background right after
+  `send-keys`; one notification arrives when the run ends.
+- **Keep a full log with `tee`.** The pane holds only the latest screen; the
+  log is what to grep for the executor's session id, refused commands and the
+  final report.
+- **Look in midway** with `pane-snapshot --json` (the last lines). One look
+  during this run showed the executor's commands being refused by its sandbox;
+  without it, that would only have surfaced in the final report.
+- **Send a follow-up round to the same executor** in the same pane, so its
+  context is kept: `codex exec resume <session id> "<fix brief>"` (the id is
+  printed at the start of the run, `session id: …`); `claude -p --continue
+  "<fix brief>"` from the same working directory.
+- **Executor sandbox limits** (Codex cannot commit in a linked worktree or
+  reach a local test database) are team rules: playbook
+  `workspaces/agent-execution.md`, "Verify availability before dispatch".
+- **Clean up** the sessions and any throwaway containers (for example a test
+  database started with `docker run --rm`) when the task is merged.
+
+#### Seeing a Claude executor's progress
+
+`codex exec` prints each command and its output as it works, so the pane shows
+where it is. `claude -p` with its default text output prints nothing until the
+final report: during the T9b run (2026-12-05) the pane held only a sign-in
+notice for 9 minutes, and a snapshot could not tell which step it was in.
+
+- **Default (non-interactive): stream every step.** Add `--output-format
+  stream-json --verbose`; in `-p` mode `stream-json` refuses to run without
+  `--verbose` ("When using --print, --output-format=stream-json requires
+  --verbose", checked 2026-12-05). Each line is one JSON event (`system`,
+  `assistant` with `text` or `tool_use`, `user` with the `tool_result`,
+  `result` at the end). Keep the raw stream and show a readable line per step
+  on the pane:
+
+  ```sh
+  F='if .type=="assistant" then (.message.content[] | if .type=="tool_use" then "TOOL \(.name) \(.input|tostring|.[0:160])" elif .type=="text" then "TEXT \(.text|.[0:200])" else empty end) elif .type=="result" then "RESULT \(.subtype) turns=\(.num_turns)" else empty end'
+  claude -p "$(cat <brief>)" --model <model> --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools '<tools>' < /dev/null 2>&1 \
+    | tee <log>.jsonl | jq -rc --unbuffered "$F"; echo DONE_$((50+1)) rc=${pipestatus[1]}
+  ```
+
+  The pane then shows `TOOL Bash {"command":"pnpm exec vitest …"}`-style
+  lines, so `pane-snapshot` tells which command is running. The final report
+  is the `result` field of the last line of `<log>.jsonl`
+  (`tail -1 <log>.jsonl | jq -r .result`). `--unbuffered` matters: without it
+  jq holds lines back and the pane looks stalled.
+- **When you expect to speak to it midway: run it interactively.** Start
+  `rmux claude` (Claude Code with the RMUX tmux shim; it takes the normal
+  `claude` options) in the pane instead of `claude -p`. Its screen is the
+  ordinary interface, so a snapshot reads directly, and `send-keys` adds an
+  instruction. Completion is then not a process exit: ask it in the brief to
+  write a result file, and wait on that. Not yet exercised for a dispatched
+  task; record what happens the first time.
+- **Put the prompt before `--allowedTools`.** That option takes several
+  values and swallowed a prompt placed after it; Claude Code then stopped with
+  "was read as a value of --allowedTools".
+- **A fix round keeps the context** with `claude -p --continue "<fix brief>"`
+  run from the same working directory (it resumes the latest conversation
+  there; used for the T9b review fixes).
+
 ### Claude Code inside RMUX
 
 Not exercised here; this is what the skill bundled with rmux
