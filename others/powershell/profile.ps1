@@ -77,29 +77,19 @@ if ($IsWindows -and $env:TERM_PROGRAM -eq "rmux") {
     Update-RmuxPath
 }
 
-# RMUX 0.9.1 and 0.10.0 auto-detect several Windows terminal features but
-# omit cstyle. Their outer TERM is also empty, so server-side terminal-features
-# patterns are skipped. Advertise DECSCUSR support only for the affected
-# versions so pane cursor changes reach the outer terminal.
+# The cstyle client feature for Windows cursor shapes is configured in
+# home_k/.rmux.conf (RMUX 0.11.0+ matches `*:cstyle` against the empty TERM).
 if ($IsWindows -and (Get-Command rmux.exe -CommandType Application -ErrorAction SilentlyContinue)) {
-    $script:RmuxNeedsCursorStyleWorkaround = $null
     $script:RmuxNeedsPowerShellPathWorkaround = $null
 
     function global:rmux {
         $rmuxExecutable = (Get-Command rmux.exe -CommandType Application -ErrorAction Stop).Source
-        if ($null -eq $script:RmuxNeedsCursorStyleWorkaround) {
+        if ($null -eq $script:RmuxNeedsPowerShellPathWorkaround) {
             $rmuxVersion = (& $rmuxExecutable -V 2>$null | Select-Object -First 1)
-            $script:RmuxNeedsCursorStyleWorkaround = $rmuxVersion -match '^rmux (?:0\.9\.1|0\.10\.0)(?:\s|$)'
-            $script:RmuxNeedsPowerShellPathWorkaround = $rmuxVersion -match '^rmux 0\.10\.0(?:\s|$)'
+            $script:RmuxNeedsPowerShellPathWorkaround = $rmuxVersion -match '^rmux (?:0\.10\.0|0\.11\.0)(?:\s|$)'
         }
 
-        $rmuxArguments = if ($script:RmuxNeedsCursorStyleWorkaround) {
-            @('-T', 'cstyle') + $args
-        } else {
-            $args
-        }
-
-        # RMUX 0.10.0 rejects the per-user Microsoft\WindowsApps pwsh.exe
+        # RMUX 0.10.0 and 0.11.0 reject the per-user Microsoft\WindowsApps pwsh.exe
         # execution alias as a ConPTY shell. Make the real executable from the
         # current PowerShell installation discoverable only to RMUX and its
         # daemon; the versioned MSIX package path must not be persisted.
@@ -112,7 +102,7 @@ if ($IsWindows -and (Get-Command rmux.exe -CommandType Application -ErrorAction 
             if ($shouldExposePowerShellHome) {
                 $env:PATH = $PSHOME + [IO.Path]::PathSeparator + $originalPath
             }
-            & $rmuxExecutable @rmuxArguments
+            & $rmuxExecutable @args
         } finally {
             if ($shouldExposePowerShellHome) {
                 $env:PATH = $originalPath

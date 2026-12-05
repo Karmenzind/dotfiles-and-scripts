@@ -5,8 +5,9 @@ Windows; see [rmux.md](./rmux.md) for its architecture and common verification.
 This document records only native Windows compatibility findings and guarded
 workarounds.
 
-The current findings were verified against RMUX 0.10.0 on native Windows ConPTY.
-They are version-scoped; use a fresh isolated server after every upgrade.
+Most findings were verified against RMUX 0.10.0 on native Windows ConPTY; the
+RMUX 0.11.0 section below lists what was re-verified and what was not. They are
+version-scoped; use a fresh isolated server after every upgrade.
 
 ## Configuration architecture
 
@@ -35,6 +36,42 @@ They are version-scoped; use a fresh isolated server after every upgrade.
   dark `▐` half-block as a terminal-safe shadow approximation; terminals cannot
   render a real blurred or offset shadow.
 
+## RMUX 0.11.0 verification (2026-12-05)
+
+RMUX 0.11.0 moves detached RPC to wire version 9; it is not compatible with
+0.10 daemons (wire version 8). `rmux capabilities --human` reported version
+0.11.0 and wire version 9, and every running daemon process was the 0.11.0
+build.
+
+Changes made for 0.11.0:
+
+- The client still auto-detects only `sync`, `bpaste`, `mouse`, `clipboard`,
+  and `title` on Windows, without `cstyle`. Since upstream #211, a
+  wildcard-only `terminal-features` entry also matches the empty outer `TERM`
+  (see `apply_terminal_feature_options` in
+  `crates/rmux-server/src/outer_terminal/features.rs`). `.rmux.conf` now
+  appends `*:cstyle` behind the `USERPROFILE` guard, and the profile wrapper no
+  longer adds `-T cstyle`.
+- The `$PSHOME` PATH workaround now also covers 0.11.0, which still rejects
+  `%LOCALAPPDATA%\Microsoft\WindowsApps` aliases (`crates/rmux-os/src/shell.rs`).
+
+Verified on this host with fresh isolated servers:
+
+- With the repository config, Windows Terminal clients attached with an empty
+  `TERM` and without `-T` report `client_termfeatures` containing `cstyle`.
+  Without the `*:cstyle` entry, an empty-`TERM` client lacked `cstyle`.
+- The initial pane, `split-window`, and `new-window` all report `pwsh.exe`.
+  This host's PowerShell is not MSIX (`$PSHOME` is under Program Files and
+  already on PATH), so the wrapper's PATH change is a no-op here and the
+  with/without-PATH comparison for MSIX is **not verified** on 0.11.0.
+- The root-table `C-d` binding is still loaded.
+- Each `source-file` reload appends another `*:cstyle` entry, matching tmux
+  `-as` semantics; duplicates are harmless.
+
+**Not verified** on 0.11.0 (need a person at the keyboard): the visible cursor
+shapes in PSReadLine Vi modes and Neovim, physical Ctrl+D, and physical
+Ctrl+Shift+V bracketed paste.
+
 ## RMUX 0.10.0 verification
 
 RMUX 0.10.0 moves detached RPC from wire version 5 to 8 and is not compatible
@@ -52,7 +89,7 @@ change terminal-tab titles implicitly.
 ### PowerShell MSIX shell resolution
 
 PowerShell 7.6.9 installed through MSIX exposes `pwsh.exe` on the normal user
-PATH through `%LOCALAPPDATA%\Microsoft\WindowsApps`. RMUX 0.10.0 deliberately
+PATH through `%LOCALAPPDATA%\Microsoft\WindowsApps`. RMUX 0.10.0 (and 0.11.0) deliberately
 rejects executables in that per-user alias directory as ConPTY shell
 candidates. It accepts the real packaged executable below
 `%ProgramFiles%\WindowsApps`, but that directory is versioned and is not on
@@ -64,7 +101,7 @@ setting is unusable. On the verified host, the first pane inherited
 `cmd.exe`. This is distinct from a missing configuration or a false
 `USERPROFILE` guard.
 
-The Windows profile's `rmux` wrapper handles only RMUX 0.10.0. It temporarily
+The Windows profile's `rmux` wrapper handles only RMUX 0.10.0 and 0.11.0. It temporarily
 prepends the running PowerShell's `$PSHOME` to PATH while the RMUX client is
 attached, so the daemon inherits a direct path to the current `pwsh.exe`.
 `$PSHOME` is resolved at runtime, which avoids persisting a username, package
@@ -217,30 +254,19 @@ Alacritty is configured for a block.
 RMUX 0.9.1 and 0.10.0 parse DECSCUSR and store each pane's cursor style, but the
 0.10.0 Windows client auto-detects only `sync`, `bpaste`, `mouse`, `clipboard`,
 and `title`. The attached client therefore still lacks the `cstyle` feature.
-Its outer `TERM` is also empty, and
+Its outer `TERM` is also empty, and in 0.9.1/0.10.0
 `apply_terminal_feature_options` returns before matching `.rmux.conf`
-`terminal-features` entries, so adding `*:cstyle` to `.rmux.conf` cannot repair
-these versions.
+`terminal-features` entries.
 
-On Windows, the PowerShell profile wraps interactive `rmux` calls and applies
-`rmux.exe -T cstyle ...` only when `rmux -V` reports 0.9.1 or 0.10.0. `-T`
-adds the client capability at attach time; RMUX then uses its built-in `Ss`/`Se`
-templates to relay the pane's recorded cursor style to Windows Terminal. Other
-platforms and other RMUX versions retain their normal invocation. This wrapper
-is required for each newly attached affected client, so reload the profile and
-fully reattach after changing it. Verify with
-`rmux list-clients -F '#{client_termfeatures}'`: the attached client must
-include `cstyle`. Do this check in a real interactive PowerShell session: the
-shared profile intentionally returns before defining interactive helpers when
-stdin or stdout is redirected, so a headless profile-load test cannot validate
-this wrapper.
-
-Restarting only the RMUX server is insufficient when the outer PowerShell was
-opened before this wrapper was added. Detach to that outer shell and dot-source
-`$PROFILE`, or open a new terminal tab, then verify that `Get-Command rmux`
-reports `Function` before attaching. If `list-clients` still omits `cstyle`,
-inspect the attached client process: a working invocation includes
-`-T cstyle` before `new-session` or `attach-session`.
+RMUX 0.11.0 still omits `cstyle` from auto-detection, but lets wildcard-only
+`terminal-features` entries match the empty `TERM`. `.rmux.conf` therefore
+appends `*:cstyle` behind the `USERPROFILE` guard; RMUX then uses its built-in
+`Ss`/`Se` templates to relay the pane's recorded cursor style to Windows
+Terminal. This replaced the earlier profile wrapper that added `-T cstyle` for
+0.9.1 and 0.10.0 only; those versions are no longer handled. Verify with
+`rmux list-clients -F '#{client_termfeatures}'` on a server started with the
+current config: an attached Windows Terminal client must include `cstyle`.
+A server started before the entry was added needs `source-file` or a restart.
 
 For RMUX panes, keep both PSReadLine Vi modes on `ESC[2 q` (steady block).
 Neovim owns the cursor while it is active: `guicursor` explicitly uses a block
@@ -292,8 +318,9 @@ rmux -L $socket kill-server
 
 Verify:
 
-1. `rmux -V`, the client executable, and daemon process all report 0.10.0, and
-   `rmux capabilities --human` reports detached wire version 8.
+1. `rmux -V`, the client executable, and daemon process all report the
+   installed version, and `rmux capabilities --human` reports the expected
+   detached wire version (9 for 0.11.0, 8 for 0.10.0).
 2. A new shell reports `TERM=xterm-256color`, loads the linked profile, and has
    `pane_current_command=pwsh.exe` without a nested child shell.
 3. CLI and bound window/split creation load the profile and preserve the parent
@@ -321,8 +348,8 @@ Verify:
 
 1. Read the upstream changelog for Windows ConPTY input, shell startup,
    `default-command`, cwd/OSC 7, copy-mode rendering, and key forwarding.
-2. Restart long-running servers. RMUX 0.10.0 uses detached RPC wire version 8
-   and rejects 0.9.x daemons, which use wire version 5.
+2. Restart long-running servers. Detached RPC wire versions differ between
+   releases (0.9.x: 5, 0.10.0: 8, 0.11.0: 9) and clients reject older daemons.
 3. Run the checklist with a fresh isolated socket before touching the live
    server.
 4. Remove a workaround only when a test exercises the same input or rendering

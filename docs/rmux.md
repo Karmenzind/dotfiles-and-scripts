@@ -14,7 +14,7 @@ but cannot run consistently on every platform.
 - Leave `default-shell` unset on Unix so RMUX uses `$SHELL`. On native Windows,
   set it to `pwsh.exe` behind the `USERPROFILE` runtime guard; otherwise RMUX
   can create split panes with `cmd.exe` even when the original pane is pwsh.
-  RMUX 0.10.0 cannot launch the per-user Microsoft Store app-execution alias;
+  RMUX 0.10.0 and 0.11.0 cannot launch the per-user Microsoft Store app-execution alias;
   the Windows PowerShell profile exposes the current installation's real
   `$PSHOME` to the RMUX process only. See [windows-rmux.md](./windows-rmux.md).
 - Use `source-file ~/.rmux.conf` for the reload binding. `#{config_files}` is a
@@ -63,7 +63,10 @@ For Windows, additionally run the version-scoped ConPTY, bracketed-paste,
 cursor, OSC 7, and physical Ctrl+D checks in
 [windows-rmux.md](./windows-rmux.md).
 
-The Linux behavior above was verified with RMUX 0.10.0 on 2026-08-14. Re-run
+The Linux behavior above was verified with RMUX 0.10.0 on 2026-08-14; an
+isolated RMUX 0.11.0 server loaded the same file without errors on 2026-12-05.
+RMUX 0.11.0 uses detached wire version 9 and cannot talk to 0.10 daemons (wire
+version 8), so stop old servers when upgrading. Re-run
 the isolated checks after upgrades and record platform-specific findings in the
 focused Windows document or a new focused document rather than adding
 unguarded behavior to the shared file.
