@@ -96,9 +96,29 @@ flags and omits the `--wait*` ones, which nevertheless work.
   check `stale` and still print the exit code from the command itself.
 - **Always set `--timeout`.** A timeout is a finding to investigate (look at
   the snapshot), not a reason to kill the pane.
-- **Clean up.** Kill the sessions this run created when it ends, unless
-  further interaction is expected. `with-session NAME --kill-on-owner-exit --
-  <command>` removed an existing session when its command ended.
+- **Clean up per dispatch, not at the end of the orchestration.** Each
+  executor session serves one dispatch. Kill it as soon as you have read its
+  result, that is, once its report and log are saved to files (`tee`, `-o`)
+  and the work is committed or recorded. An orchestration runs for hours, so
+  "when the run ends" leaves a finished pane open for most of it. On
+  2026-12-05 one run still had five finished task panes open when the
+  developer asked why.
+  - A follow-up round does not need the old pane: Codex resumes from its
+    session id, and `claude -p` starts again from a brief. Start a new
+    session for it.
+  - Keep a session only when you will type into it again: an interactive
+    Claude, a teammate, or a server you still need. Say in the dispatch record
+    that it is kept and why, and kill it when that reason ends.
+  - Write the output to a file before killing: the pane's scrollback goes with
+    it.
+  - Kill only sessions you created. Give them a task prefix (`k210-k3`) so
+    they can be told apart. A session started by another agent belongs to that
+    agent: tell it instead.
+  - Before you report progress, and before you end your turn, run
+    `rmux list-sessions` and kill your finished ones.
+  - `with-session NAME --kill-on-owner-exit -- <command>` removed an existing
+    session when its command ended. Use it for one-shot commands whose output
+    goes to a file.
 - Encapsulate repeated interactions in a script or the RMUX SDK when that
   saves tool calls. The SDK was not exercised here.
 
