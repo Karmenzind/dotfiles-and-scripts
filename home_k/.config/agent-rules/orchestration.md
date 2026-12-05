@@ -54,6 +54,18 @@ When delegating work:
   than through a path that only returns a final report (`rmux.md`, "When to
   use it"). This chooses where the executor runs; it does not change which
   Executor or Model performs the task.
+- do not wait on a test run whose result is not a precondition of the next
+  step: put it in the background and carry on. Before starting a long run,
+  estimate how long it takes (time one test, multiply by the count). The full
+  suite does not hold a push back: when a repository's last task is reviewed
+  and fixed, push, then run the full suite in the background and fix forward
+  if it fails. (Developer decision, 2026-12-05.)
+- acceptance in a brief names concrete tests. "No regressions in the existing
+  suite" is a full-suite run in other words; do not write it.
+- count tests an executor skipped as not verified, and run them yourself
+  before sending the task to review;
+- update the dispatch record when each task finishes and its result has been
+  read, not in a batch later.
 
 ## Several sessions working in parallel
 

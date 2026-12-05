@@ -124,10 +124,12 @@ this order. (Developer decision,
 4. **Verify.** In a code repository, run tests after the rebase: that
    combination of code exists for the first time. This does not mean the full
    suite every time. Follow the project's own rule for test scope when it has
-   one. Without one: if the change set's one full run has not happened yet,
-   run it now, on this tree; if it already ran before the rebase, run only the
-   tests of the files this push changes, plus those of any file that
-   conflicted. A documentation-only repository may skip this.
+   one. Without one: run the tests of the files this push changes, plus those
+   of any file that conflicted. The change set's one full run does not hold
+   the push back: if it has not happened yet, start it in the background on
+   the pushed tree right after the push, and fix forward if it fails.
+   (Developer decision, 2026-12-05.) A documentation-only repository may skip
+   this.
 5. **Push.** Push from the local branch of the same name, then confirm local and
    remote are equal.
 
