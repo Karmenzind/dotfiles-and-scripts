@@ -23,6 +23,7 @@
 - `scripts/setup.ps1` was intentionally removed; do not recreate it.
 - Keep installer output in English. Emoji and colored `Write-Host` output are acceptable for readability.
 - Prefer `winget` for software installation, and use Chocolatey only as a fallback for packages that are unavailable or unreliable in `winget`.
+- Exception: RMUX is installed with Chocolatey (`rmux`), which needs an elevated session. `install.ps1` warns when the old winget `Helvesec.RMUX` copy is still installed, because it can shadow the Chocolatey one on PATH.
 - Manage Node.js with `fnm`; do not install Node.js through Chocolatey, winget Node packages, npm, or nvm.
 - Enable pnpm through `corepack`; do not install pnpm as a standalone package.
 - Manage Codex CLI installation and updates on Windows with the official

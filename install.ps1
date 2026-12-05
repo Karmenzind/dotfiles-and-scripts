@@ -139,32 +139,49 @@ function Ensure-WingetPackage {
     }
 
     if ($FallbackChocoId) {
-        return Ensure-ChocoPackageFallback -Name $Name -Id $FallbackChocoId
+        return Ensure-ChocoPackage -Name $Name -Id $FallbackChocoId -Fallback
     }
 
     Write-Fail "$Name was not installed."
     return $false
 }
 
-function Ensure-ChocoPackageFallback {
+function Test-ChocoPackageInstalled {
+    param([Parameter(Mandatory)][string]$Id)
+
+    # Chocolatey 1.x `list` queries remote sources unless --local-only is given,
+    # while 2.x removed --local-only. The lib directory works with both.
+    $chocoRoot = if ($env:ChocolateyInstall) { $env:ChocolateyInstall } else { Join-Path $env:ProgramData "chocolatey" }
+    return Test-Path -LiteralPath (Join-Path $chocoRoot "lib\$Id") -PathType Container
+}
+
+function Ensure-ChocoPackage {
     param(
         [Parameter(Mandatory)][string]$Name,
-        [Parameter(Mandatory)][string]$Id
+        [Parameter(Mandatory)][string]$Id,
+        [switch]$Fallback
     )
 
+    $method = if ($Fallback) { "Chocolatey fallback" } else { "Chocolatey" }
+
     if (-not (Test-Command choco)) {
-        Write-Warn "Chocolatey is not available. Skipping fallback for $Name."
+        Write-Warn "Chocolatey is not available. Skipping $method for $Name."
         return $false
     }
 
-    $installed = (& choco list --local-only --limit-output 2>$null) -match "^$([regex]::Escape($Id))\|"
-    if ($installed) {
+    if (Test-ChocoPackageInstalled -Id $Id) {
         Write-Ok "$Name is already installed by Chocolatey."
         return $true
     }
 
+    # Chocolatey installs into the machine-wide ProgramData tree.
+    if (-not $script:IsAdmin) {
+        Write-Warn "$Name must be installed with Chocolatey from an elevated PowerShell session. Skipping."
+        return $false
+    }
+
     try {
-        Invoke-LoggedCommand -FilePath "choco" -ArgumentList @("install", "-y", $Id) -Label "Installing $Name with Chocolatey fallback..."
+        Invoke-LoggedCommand -FilePath "choco" -ArgumentList @("install", "-y", $Id) -Label "Installing $Name with $method..."
         Write-Ok "$Name installed."
         return $true
     } catch {
@@ -503,6 +520,13 @@ function Install-PackageSet {
     param([Parameter(Mandatory)][array]$Packages)
 
     foreach ($package in $Packages) {
+        if ($package.ContainsKey("ChocoId")) {
+            Ensure-ChocoPackage -Name $package.Name -Id $package.ChocoId | Out-Null
+            if ($package.ContainsKey("ReplacesWingetId") -and (Test-WingetPackageInstalled -Id $package.ReplacesWingetId)) {
+                Write-Warn "$($package.Name) is still installed by winget ($($package.ReplacesWingetId)). Uninstall it so it cannot shadow the Chocolatey copy: winget uninstall --id $($package.ReplacesWingetId) --exact"
+            }
+            continue
+        }
         Ensure-WingetPackage @package | Out-Null
     }
 }
@@ -522,7 +546,8 @@ $script:CommonPackages = @(
     @{ Name = "FFmpeg"; Id = "Gyan.FFmpeg"; FallbackChocoId = "ffmpeg" },
     @{ Name = "ImageMagick"; Id = "ImageMagick.ImageMagick" },
     @{ Name = "Yazi"; Id = "sxyazi.yazi" },
-    @{ Name = "RMUX"; Id = "Helvesec.RMUX" },
+    # RMUX comes from Chocolatey (machine-wide, needs elevation), not winget.
+    @{ Name = "RMUX"; ChocoId = "rmux"; ReplacesWingetId = "Helvesec.RMUX" },
     @{ Name = "Git"; Id = "Git.Git" },
     # Official GUI distribution: https://learn.chatgpt.com/docs/enterprise/windows-deployment
     @{ Name = "Codex GUI app"; Id = "9PLM9XGG6VKS"; Source = "msstore" }
