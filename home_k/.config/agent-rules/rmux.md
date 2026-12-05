@@ -68,6 +68,17 @@ flags and omits the `--wait*` ones, which nevertheless work.
   had three seconds to run. Print a marker whose literal text is not in the
   command line (for example a value the shell computes, as in
   `echo DONE_$((3+4)) rc=$?`), or signal a channel with `rmux wait-for -S`.
+- **Make a headless executor print its progress as it works.** Running an
+  executor in RMUX makes it observable only if the executor writes something
+  while it works. `cursor-agent -p` with the default `--output-format text`
+  prints nothing until it finishes, then prints only the final answer: on
+  2026-12-05 a 22-minute Cursor review left its pane and `tee` log empty the
+  whole time, so the orchestrator could only see that the process was alive.
+  Pass `--output-format stream-json` to `cursor-agent -p` and to `claude -p`
+  (Claude also needs `--verbose` for it), and tee that to a log. `codex exec`
+  already prints its progress; add `--json` when you want machine-readable
+  events. Read the tail of the log to see progress, and take the final report
+  from the last `result` event.
 - **Quiet is not done.** `--wait quiet` returned after 0.5 s during a silent
   `sleep 3`. A test that hangs is quiet too. Use quiet only to let a prompt or
   screen settle, never as the completion signal for long work.
