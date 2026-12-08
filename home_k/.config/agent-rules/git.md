@@ -84,6 +84,21 @@ behind, and the user later finds `Your branch is behind 'origin/dev'`.
 - Mention it in one line of the report. It is local, cannot lose work, and needs
   no confirmation; asking about it is the wrong call (2026-11-13).
 
+### A clean branch that is behind its remote: fast-forward it
+
+When a fetch or `git status` shows the checked-out branch is behind its upstream
+and can be fast-forwarded — no local commits of its own, working tree clean —
+fast-forward it right away with `git merge --ff-only @{u}`. Do not ask, and do
+not leave it behind for the user to find (Developer decision, 2026-12-08).
+
+- This holds whenever you notice it, not only after your own push: at the start
+  of work in a repository, after a fetch, or when another session reports that
+  it pushed.
+- The same limits apply as above. Local commits, uncommitted or untracked
+  changes that the incoming commits touch, or a diverged branch: leave it and
+  tell the user.
+- Say it in one line: which branch, and from which commit to which.
+
 ## The five steps of publishing a shared branch
 
 When the user asks to push work that sits on a branch shared through the remote
