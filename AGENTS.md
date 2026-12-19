@@ -124,6 +124,9 @@
 - Neovim fzf tmux popups require a live matching pane, not just an inherited
   `TMUX` variable or a working `tmux -V`. Fall back to the editor float when the
   pane is unavailable. See `docs/nvim-fzf.md` for the verified stale-socket case.
+- For Neovim pane completion errors in a multiplexer, compare the client used by
+  `cmp-tmux` with the server identified by `TMUX`. See
+  `docs/nvim-cmp-tmux.md` for the verified RMUX case.
 - Keep Neovim startup theme selection on the native seeded `rand()` generator;
   unseeded LuaJIT `math.random()` repeats across fresh processes. Preserve
   explicit theme overrides. See `docs/nvim-colors.md` for the verified finding.

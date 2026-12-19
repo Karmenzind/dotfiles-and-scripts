@@ -802,7 +802,11 @@ require("lazy").setup({
         { "hrsh7th/cmp-cmdline", branch = "main", cond = load_lsp_plugins },
         { "hrsh7th/cmp-emoji", branch = "main", cond = load_lsp_plugins },
         { "SergioRibera/cmp-dotenv", cond = load_lsp_plugins },
-        { "andersevenrud/cmp-tmux", cond = load_lsp_plugins and vim.env.TMUX ~= nil },
+        {
+            "andersevenrud/cmp-tmux",
+            -- RMUX sets both variables to the same socket, PID, and session.
+            cond = load_lsp_plugins and vim.env.TMUX ~= nil and vim.env.TMUX ~= vim.env.RMUX,
+        },
         { "quangnguyen30192/cmp-nvim-ultisnips", cond = load_lsp_plugins },
 
         -- Language-specific
