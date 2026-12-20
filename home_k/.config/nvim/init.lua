@@ -23,6 +23,9 @@ if is_win and vim.env.TERM_PROGRAM == "rmux" then
 end
 
 local my_mode = vim.fn.getenv("MY_VIM_MODE")
+-- MY_VIM_MODE=light: no LSP/completion/DAP, snippets, AI or extra colorschemes.
+-- See docs/nvim-light-mode.md.
+local is_light = my_mode == "light"
 
 local mopts = { noremap = true, silent = true }
 
@@ -195,7 +198,7 @@ end
 local load_extra_colors
 local my_fuzzy_tool = nil
 local load_lsp_plugins
-if my_mode == "light" or vim.g.vscode then
+if is_light or vim.g.vscode then
     load_extra_colors = false
     load_lsp_plugins = false
     my_fuzzy_tool = "telescope"
@@ -274,6 +277,7 @@ require("lazy").setup({
 
         {
             "github/copilot.vim",
+            cond = not is_light,
             config = function()
                 vim.keymap.set("i", "<C-E>", 'copilot#Accept("\\<CR>")', {
                     expr = true,
@@ -295,6 +299,7 @@ require("lazy").setup({
 
         {
             "olimorris/codecompanion.nvim",
+            cond = not is_light,
             dependencies = {
                 "nvim-lua/plenary.nvim",
                 "nvim-treesitter/nvim-treesitter",
@@ -372,13 +377,14 @@ require("lazy").setup({
         { "junegunn/vim-easy-align" },
         {
             "SirVer/ultisnips",
+            cond = not is_light,
             lazy = false,
             event = "InsertEnter",
             config = function()
                 vim.g.UltiSnipsExpandTrigger = "<c-j>"
             end,
         },
-        { "honza/vim-snippets" },
+        { "honza/vim-snippets", cond = not is_light },
         { "Shougo/context_filetype.vim" },
         { "liuchengxu/vista.vim" },
         { "mg979/vim-visual-multi", branch = "master", cond = load_lsp_plugins },
@@ -702,7 +708,7 @@ require("lazy").setup({
                     close_fold_kinds_for_ft = { default = { "imports", "comment" } },
                 })
             end,
-            cond = my_mode ~= "light",
+            cond = not is_light,
         },
         { "kyazdani42/nvim-web-devicons" },
 
@@ -855,7 +861,7 @@ require("lazy").setup({
         { "Traap/vim-helptags" },
 
         -- Enhancements
-        { "SilverofLight/kd_translate.nvim", cond = my_mode ~= "light" },
+        { "SilverofLight/kd_translate.nvim", cond = not is_light },
         { "dahu/vim-lotr" },
         {
             "karmenzind/vim-tmuxlike",
@@ -873,11 +879,11 @@ require("lazy").setup({
         --     dir = vim.fn.isdirectory(vim.fn.expand("$HOME/Localworks/vim-tmuxlike")) == 1 and vim.fn.expand("$HOME/Localworks/vim-tmuxlike")
         --         or nil,
         -- },
-        { "skywind3000/vim-quickui", cond = my_mode ~= "light" },
-        { "skywind3000/asyncrun.vim", cond = my_mode ~= "light" },
+        { "skywind3000/vim-quickui", cond = not is_light },
+        { "skywind3000/asyncrun.vim", cond = not is_light },
 
         -- Syntax & fold
-        -- { "posva/vim-vue", cond = my_mode ~= "light" },
+        -- { "posva/vim-vue", cond = not is_light },
         -- { "cespare/vim-toml" },
         { "chr4/nginx.vim" },
         { "pangloss/vim-javascript" },
@@ -885,7 +891,7 @@ require("lazy").setup({
         {
             "lukas-reineke/indent-blankline.nvim",
             main = "ibl",
-            cond = my_mode ~= "light",
+            cond = not is_light,
             config = function()
                 require("ibl").setup()
             end,
@@ -895,7 +901,7 @@ require("lazy").setup({
     -- colorscheme that will be used when installing plugins.
     install = { colorscheme = { "habamax" } },
     -- automatically check for plugin updates
-    checker = { enabled = true, notify = false, frequency = my_fuzzy_tool == "light" and 86400 * 7 or 86400 * 3 },
+    checker = { enabled = true, notify = false, frequency = is_light and 86400 * 7 or 86400 * 3 },
 })
 
 -- Apply discovered updates in the background, including cached startup checks.
@@ -2275,7 +2281,7 @@ if load_lsp_plugins then
         finder = { keys = { toggle_or_open = "<cr>" } },
         lightbulb = { virtual_text = true, sign = false },
     })
-else
+elseif vim.g.vscode then
     vim.keymap.set("n", "<leader>rn", vscode_cmd("editor.action.rename"), mopts)
 end
 
@@ -2287,16 +2293,19 @@ end
 
 -- Common Keymaps
 -- vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, mopts)
-vim.keymap.set("n", "K", function()
-    local winid = require("ufo").peekFoldedLinesUnderCursor()
-    if not winid then
-        if vim.g.vscode then
-            vim.lsp.buf.hover()
-        else
-            vim.fn.execute("Lspsaga hover_doc")
+-- Light mode has neither ufo nor lspsaga; keep the built-in K there.
+if not is_light then
+    vim.keymap.set("n", "K", function()
+        local winid = require("ufo").peekFoldedLinesUnderCursor()
+        if not winid then
+            if vim.g.vscode then
+                vim.lsp.buf.hover()
+            else
+                vim.fn.execute("Lspsaga hover_doc")
+            end
         end
-    end
-end, mopts)
+    end, mopts)
+end
 
 -- more sensible goto
 -- FIXME (k): <2022-10-20> definition else declaration
@@ -2371,7 +2380,7 @@ if load_lsp_plugins then
     vim.keymap.set("n", "<leader>dl", dap.run_last, mopts)
 end
 
--- if not vim.g.vscode and my_mode ~= "light" then
+-- if not vim.g.vscode and not is_light then
 --     require("registers").setup({})
 -- end
 
@@ -2505,8 +2514,10 @@ end
 -- Test
 -- -----------------------------------------------------------------------------
 
-vim.keymap.set("n", "<leader>kd", ":TranslateNormal<CR>")
-vim.keymap.set("v", "<leader>kd", ":TranslateVisual<CR>")
+if not is_light then
+    vim.keymap.set("n", "<leader>kd", ":TranslateNormal<CR>")
+    vim.keymap.set("v", "<leader>kd", ":TranslateVisual<CR>")
+end
 
 vim.api.nvim_create_user_command("CleanJdtls", function()
     local paths = {

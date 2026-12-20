@@ -22,6 +22,13 @@ but cannot run consistently on every platform.
   single `source-file` argument makes RMUX look for a literal path such as
   `foo.conf,bar.conf` when more than one file was loaded. The repository owns
   only the user-level `.rmux.conf`, so reload that file directly.
+- Machine-local overrides go in the untracked `~/.rmux.conf.local`, the
+  counterpart of `~/.tmux.conf.local`. `.rmux.conf` sources it last with
+  `source-file -q`, which skips a missing file but still reports errors inside
+  it. tmux uses a `test -f` shell job instead; that would not work on Windows.
+  The reload binding rereads it because it re-sources `.rmux.conf`. Removing a
+  setting from the local file only undoes it on reload if `.rmux.conf` also
+  sets that option; otherwise restart the server.
 - Keep `default-terminal` at `xterm-256color`, which is available across the
   supported native backends and avoids requiring tmux-specific terminfo.
 - Use `-c "#{pane_current_path}"` for all pane and window creation bindings.

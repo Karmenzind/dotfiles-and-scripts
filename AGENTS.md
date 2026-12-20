@@ -127,6 +127,9 @@
 - Keep Neovim startup theme selection on the native seeded `rand()` generator;
   unseeded LuaJIT `math.random()` repeats across fresh processes. Preserve
   explicit theme overrides. See `docs/nvim-colors.md` for the verified finding.
+- Keep Neovim light mode (`MY_VIM_MODE=light`) free of mappings and setup calls
+  that need plugins it disables, and test both modes when changing plugin
+  conditions. See `docs/nvim-light-mode.md`.
 - For Windows Neovim gopls installation failures, compare the effective Go executable and GOROOT before changing version selection. See `docs/windows-nvim-gopls.md` for the verified stale-GOROOT failure.
 - Keep the shared agent instructions in `home_k/.codex/AGENTS.md` and `home_k/.claude/CLAUDE.md`, and list both explicitly in `symlink.py`. See the "Agent rules" section above.
 - Keep shared settings in one common file when platform differences are small, and isolate platform-specific behavior with guarded sections or included/imported macOS, Linux, and Windows fragments when the configuration format supports it.
