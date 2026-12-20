@@ -127,6 +127,12 @@ conversations became impossible to follow.)
   (Corrected 2026-08-29: an earlier draft claimed a second exception for
   "inconsequential tasks" — the user never authorized it.)
 
+### Fable and Astra: justify the need first
+
+Developer instruction, 2026-12-21. Claude's Fable and Codex's Astra are very
+costly. Before choosing either one as an executor, carefully analyze whether
+the task really needs it: state why a cheaper model cannot do the task.
+
 ### Cursor's Composer models: choose with caution, and conservatively
 
 Developer instruction, 2026-11-28. Treat a Composer model (`composer-*`) as the
