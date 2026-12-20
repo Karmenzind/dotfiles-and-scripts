@@ -447,7 +447,12 @@ require("lazy").setup({
                     },
 
                     biome = {
-                        prepend_args = { "--line-width=120", "--indent-style=space" },
+                        -- Must follow the `format` subcommand; biome rejects these flags before it.
+                        -- Conform already passes --indent-style, and biome rejects duplicates.
+                        append_args = function(self, ctx)
+                            -- cwd is set only when the project has its own biome config
+                            return self:cwd(ctx) and {} or { "--line-width=120" }
+                        end,
                     },
 
                     pg_format = {
