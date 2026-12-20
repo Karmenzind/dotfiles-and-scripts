@@ -224,6 +224,7 @@ require("lazy").setup({
         { "nvim-tree/nvim-tree.lua", cmd = { "NvimTreeToggle", "NvimTreeFindFile" } },
         {
             "goolord/alpha-nvim",
+            cond = not is_light,
             config = function()
                 require("alpha").setup(require("alpha.themes.startify").config)
             end,
@@ -266,7 +267,7 @@ require("lazy").setup({
             "folke/snacks.nvim",
             priority = 1000,
             lazy = false,
-            cond = not vim.g.vscode,
+            cond = not vim.g.vscode and not is_light,
             opts = {
                 picker = { enabled = true, ui_select = true },
                 input = { enabled = true },
@@ -385,8 +386,8 @@ require("lazy").setup({
             end,
         },
         { "honza/vim-snippets", cond = not is_light },
-        { "Shougo/context_filetype.vim" },
-        { "liuchengxu/vista.vim" },
+        { "Shougo/context_filetype.vim", cond = not is_light },
+        { "liuchengxu/vista.vim", cond = not is_light },
         { "mg979/vim-visual-multi", branch = "master", cond = load_lsp_plugins },
         {
             "stevearc/conform.nvim",
@@ -662,9 +663,10 @@ require("lazy").setup({
         -- },
 
         -- UI and UX
-        { "MunifTanjim/nui.nvim" },
+        { "MunifTanjim/nui.nvim", cond = not is_light },
         {
             "nvim-treesitter/nvim-treesitter",
+            cond = not is_light,
             branch = "main",
             build = ":TSUpdate",
             config = function()
@@ -817,7 +819,6 @@ require("lazy").setup({
 
         -- Version control
         { "tpope/vim-fugitive" },
-        { "t9md/vim-choosewin" },
 
         -- Search
         { "easymotion/vim-easymotion" },
@@ -857,8 +858,8 @@ require("lazy").setup({
             end,
         },
         { "nelstrom/vim-markdown-folding", ft = "markdown" },
-        { "mklabs/vim-markdown-helpfile" },
-        { "Traap/vim-helptags" },
+        { "mklabs/vim-markdown-helpfile", cond = not is_light },
+        { "Traap/vim-helptags", cond = not is_light },
 
         -- Enhancements
         { "SilverofLight/kd_translate.nvim", cond = not is_light },
@@ -1859,8 +1860,10 @@ if not vim.g.vscode then
         go = "nvim_lsp", yaml = "nvim_lsp", toml = "ctags", typescript = "nvim_lsp",
     }
 
-    vim.keymap.set("n", "<Leader>V", "<cmd>Vista!!<CR>", mopts)
-    vim.keymap.set("n", "<Leader>fc", "<cmd>Vista finder<CR>", mopts)
+    if not is_light then
+        vim.keymap.set("n", "<Leader>V", "<cmd>Vista!!<CR>", mopts)
+        vim.keymap.set("n", "<Leader>fc", "<cmd>Vista finder<CR>", mopts)
+    end
 
     local vista_grp = vim.api.nvim_create_augroup("vista_aug", { clear = true })
     vim.api.nvim_create_autocmd("FileType", {

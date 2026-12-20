@@ -132,7 +132,6 @@ function! SetupVimPlug()
   Plug 'scrooloose/nerdtree', { 'on': ['NERDTreeToggle', 'NERDTreeFind'] }
   " Plug 'Xuyuanp/nerdtree-git-plugin', { 'on': ['NERDTreeToggle'] }
   Plug 'tiagofumo/vim-nerdtree-syntax-highlight'
-  " Plug 't9md/vim-choosewin'
   if !s:is_win
     Plug 'mhinz/vim-startify'
   endif

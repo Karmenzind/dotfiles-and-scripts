@@ -15,6 +15,8 @@ variable start in full mode.
 - Extra colorschemes and the random theme; it uses the built-in `default`.
 - UltiSnips, vim-snippets, Copilot and CodeCompanion.
 - nvim-ufo, indent guides, translation, quickui and asyncrun.
+- nvim-treesitter, snacks, alpha, vista, nui, context_filetype and the two help
+  file generators. `vim.ui.select` falls back to Neovim's numbered list.
 
 Plugins disabled through lazy.nvim's `cond` are not downloaded on a fresh
 install, and are not removed from a machine that already has them.
@@ -26,16 +28,19 @@ the binary as `fdfind`, so it also needs an `fd` link.
 
 A mapping that calls a plugin or module missing in light mode must be guarded by
 `is_light`, or it raises a Lua error when pressed. `K` therefore keeps its
-built-in behavior in light mode, and `<leader>rn` and `<leader>kd` are unmapped.
+built-in behavior in light mode, and `<leader>rn`, `<leader>kd`,
+`<leader>V` and `<leader>fc` are unmapped.
 VS Code mode shares `load_lsp_plugins = false` with light mode but is a separate
 case: `vscode_cmd` mappings need `vim.g.vscode`.
 
 ## Measurements (2026-12-20)
 
 On a Raspberry Pi 5 (2 GB RAM, SD card, Debian 13, Neovim 0.13.0), a fresh
-light install took 37 s and 94 MB for 37 plugins. Startup took 171-182 ms, and
-the editor process used about 27 MB with a Python file open.
+light install took 15 s and 41 MB for 28 plugins. Startup took about 160 ms,
+and the editor process used about 24 MB with a Python file open.
 
-Two startup messages are not specific to light mode: `nvim-treesitter not
-loaded` (the configuration still requires `nvim-treesitter.configs`) and, on
-Neovim 0.13, the deprecation of `jump.float` in `vim.diagnostic.config`.
+Aerial stays enabled, but without LSP or a Python parser its outline is empty
+for Python. Markdown outlines work.
+
+Neovim 0.13 reports at startup that `jump.float` in `vim.diagnostic.config` is
+deprecated. This is not specific to light mode.
