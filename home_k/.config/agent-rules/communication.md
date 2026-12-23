@@ -12,8 +12,10 @@ English rule files in this repository.
   block quotes, and other supported formatting when they improve readability.
 - When sending messages to other people through the user's own account (for
   example, Lark), append "（消息来自AI Agent）" on a separate final line,
-  separated from the body by a blank line. Keep this brief origin disclosure
-  visually distinct from the body, using parentheses rather than plain text.
+  separated from the body by a blank line. When the message is entirely in
+  English, use "(Message from an AI agent)" instead. Keep this brief origin
+  disclosure visually distinct from the body, using parentheses rather than
+  plain text.
 - Use an objective, factual tone. Do not impersonate the user, imitate their
   personal voice, or invent personal feelings, experiences, or commitments on
   their behalf.
