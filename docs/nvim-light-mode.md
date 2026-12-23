@@ -15,6 +15,8 @@ variable start in full mode.
 - Extra colorschemes and the random theme; it uses the built-in `default`.
 - UltiSnips, vim-snippets, Copilot and CodeCompanion.
 - nvim-ufo, indent guides, translation, quickui and asyncrun.
+- aerial: its outline needs LSP or a parser, and its current version requires
+  Neovim 0.12 while Debian 13 packages 0.10.4.
 - nvim-treesitter, snacks, alpha, vista, nui, context_filetype and the two help
   file generators. `vim.ui.select` falls back to Neovim's numbered list.
 
@@ -29,18 +31,16 @@ the binary as `fdfind`, so it also needs an `fd` link.
 A mapping that calls a plugin or module missing in light mode must be guarded by
 `is_light`, or it raises a Lua error when pressed. `K` therefore keeps its
 built-in behavior in light mode, and `<leader>rn`, `<leader>kd`,
-`<leader>V` and `<leader>fc` are unmapped.
+`<leader>V`, `<leader>fc` and `<leader>A` are unmapped.
 VS Code mode shares `load_lsp_plugins = false` with light mode but is a separate
 case: `vscode_cmd` mappings need `vim.g.vscode`.
 
 ## Measurements (2026-12-20)
 
 On a Raspberry Pi 5 (2 GB RAM, SD card, Debian 13, Neovim 0.13.0), a fresh
-light install took 15 s and 41 MB for 28 plugins. Startup took about 160 ms,
+light install took 15 s and 41 MB for 28 plugins (aerial, since disabled, was
+still included). Startup took about 160 ms,
 and the editor process used about 24 MB with a Python file open.
-
-Aerial stays enabled, but without LSP or a Python parser its outline is empty
-for Python. Markdown outlines work.
 
 Neovim 0.13 reports at startup that `jump.float` in `vim.diagnostic.config` is
 deprecated. This is not specific to light mode.

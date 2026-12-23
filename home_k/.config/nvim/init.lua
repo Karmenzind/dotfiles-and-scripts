@@ -790,7 +790,7 @@ require("lazy").setup({
         -- { "kosayoda/nvim-lightbulb", cond = load_lsp_plugins },
 
         -- { "ray-x/lsp_signature.nvim", cond = load_lsp_plugins },
-        { "stevearc/aerial.nvim" },
+        { "stevearc/aerial.nvim", cond = not is_light },
 
         -- CMP
         { "hrsh7th/nvim-cmp", branch = "main", cond = load_lsp_plugins },
@@ -1822,12 +1822,14 @@ if vim.g.vscode then
     vim.keymap.set("n", "<leader>N", vscode_cmd("workbench.action.toggleSidebarVisibility"), mopts)
 else
     -- Structure / Files / Outline
-    require("aerial").setup({
-        -- autojump = true,
-        show_guides = true,
-    })
+    if not is_light then
+        require("aerial").setup({
+            -- autojump = true,
+            show_guides = true,
+        })
 
-    vim.keymap.set("n", "<leader>A", "<cmd>AerialToggle!<CR>")
+        vim.keymap.set("n", "<leader>A", "<cmd>AerialToggle!<CR>")
+    end
 
     require("nvim-tree").setup({
         hijack_netrw = true,
