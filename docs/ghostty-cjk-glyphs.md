@@ -20,12 +20,32 @@ and some characters in the same line were still right.
   the fallback path of a long-lived process. The unified log had no Ghostty
   font entries to confirm it.
 
-## What to do
+## Recurrence and current fix
 
-1. Fully quit Ghostty (Cmd+Q, not just closing windows) and reopen it.
-2. Only if it recurs soon after a restart, consider adding an explicit CJK
-   fallback such as `font-family = PingFang SC` after the primary font. That
-   font exists only on macOS, and this config is shared with Linux and
-   Windows, so check how Ghostty handles a missing family there before adding it.
+The problem came back within hours of the restart (same day, 2026-12-23), so
+the config now lists an explicit CJK fallback after the primary font:
 
-Revisit after upgrading Ghostty: if the problem stops recurring, remove this note.
+```
+font-family = Monaco Nerd Font
+font-family = PingFang SC
+```
+
+- PingFang SC is the family macOS CoreText itself picks for Han characters
+  when the base font is Monaco (checked with `CTFontCreateForString`). iTerm2
+  sets no separate non-ASCII font here, so it renders the same PingFang SC
+  glyphs; the explicit entry keeps Ghostty's appearance unchanged.
+- The config is also deployed on Linux and Windows, where PingFang SC does not
+  exist. Ghostty 1.4.0 handles a missing family by logging
+  `font-family ... not found` and skipping it (`src/font/SharedGridSet.zig`),
+  so it is safe to keep in the shared file.
+- After changing fonts, fully quit Ghostty (Cmd+Q) and reopen it, so no corrupted
+  glyph cache from the old process survives (whether a config reload alone
+  rebuilds it was not tested).
+
+If wrong glyphs still appear with the explicit fallback, the cause is not the
+automatic fallback path; collect the Ghostty version and a reproduction before
+changing anything else.
+
+Revisit after upgrading Ghostty: if automatic fallback becomes reliable, the
+explicit entry can stay (it matches the system choice) but this note should be
+trimmed.

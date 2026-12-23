@@ -118,9 +118,9 @@
   assume that a declared mapping is honored by every apply branch.
   See `docs/alacritty-config-review.md` for the verified Alacritty example and
   version-scoped review findings.
-- For wrong (valid but mismatched) CJK glyphs in Ghostty on macOS, fully
-  restart Ghostty before changing font settings. See
-  `docs/ghostty-cjk-glyphs.md`.
+- Keep the explicit `PingFang SC` fallback in the shared Ghostty config: relying
+  on automatic CJK fallback produced wrong (valid but mismatched) Chinese glyphs
+  on macOS. See `docs/ghostty-cjk-glyphs.md`.
 - Treat configuration files shared by macOS, Linux, and Windows as cross-platform by default, including `home_k/.tmux.conf`. Consider compatibility with all three platforms whenever changing shared configuration.
 - Keep Neovim Markdown preview servers listening on `0.0.0.0`, and keep every user-facing or browser-opened preview URL on the detected LAN IP. Do not change those URLs to `localhost`, `127.0.0.1`, or `0.0.0.0`. If a preview is running, the picker must ask for y/n before stopping it; declining preserves it and cancels the new launch. After confirmation, start a fresh preview; do not re-enable mdkite takeover or reuse an existing server. Stop remote mdkite through its Neovim RPC API, never by killing the editor. See `docs/nvim-markdown-preview.md`.
 - Keep the unresolved Windows `fzf.vim`/ripgrep investigation version-scoped and compare environments before adding a workaround. See `docs/windows-nvim-fzf.md`.

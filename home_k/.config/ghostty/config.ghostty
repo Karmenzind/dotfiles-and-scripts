@@ -53,6 +53,12 @@
 
 # Match the current Alacritty font settings.
 font-family = Monaco Nerd Font
+# Explicit CJK fallback. Monaco has no Han glyphs; relying on automatic system
+# fallback produced wrong Chinese glyphs in long-running Ghostty 1.4.0 sessions
+# on macOS. PingFang SC is what macOS picks for Monaco anyway (same as iTerm2).
+# Missing on Linux/Windows: Ghostty only logs a warning and skips it there.
+# See docs/ghostty-cjk-glyphs.md.
+font-family = PingFang SC
 font-style = Regular
 font-size = 15
 
