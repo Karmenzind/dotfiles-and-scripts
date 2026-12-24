@@ -52,3 +52,23 @@ headless.
    still has to be checked.
 
 Stop the dev servers you started when you are done.
+
+## Lark sign-in for internal systems
+
+Developer decision, 2026-12-24.
+
+When you operate a company internal system in a **non-production environment**
+(development, test, staging: nothing there causes real spending) and it sends
+you to a Lark sign-in or confirmation page, and the browser is already signed
+in to the developer's own Lark identity, complete that step yourself: click
+the sign-in or confirm button for that account and carry on. Do not stop and
+wait for the developer to click it. Check first that the account the page
+shows is the developer's.
+
+This decision covers only that case. It does not say anything about the
+following, so do not treat them as approved; stop and ask the developer:
+
+- the system is a production environment;
+- the browser is not signed in to Lark, or is signed in as someone else;
+- the page asks for a password, a verification code or another second factor;
+- the page asks you to pick or add a different account.
