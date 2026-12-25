@@ -780,6 +780,31 @@ else # for bash
     }
 fi
 
+#######################################################################
+#                    kd (command-line dictionary)                     #
+#######################################################################
+
+# Tab completion for kd's flags and query words. kd prints the script itself
+# (`kd --completion <shell>`), so it always matches the installed version.
+# A kd too old to know that flag prints something else, which is ignored.
+__load_kd_completion() {
+    command -v kd >/dev/null || return 0
+    local _kd_shell _kd_script
+    if [[ -n "$ZSH_VERSION" ]]; then
+        # The script calls compdef, which exists only after compinit.
+        typeset -f compdef >/dev/null || return 0
+        _kd_shell=zsh
+    elif [[ -n "$BASH_VERSION" ]]; then
+        _kd_shell=bash
+    else
+        return 0
+    fi
+    _kd_script=$(kd --completion "$_kd_shell" 2>/dev/null) || return 0
+    [[ "$_kd_script" == *--generate-shell-completion* ]] || return 0
+    eval "$_kd_script"
+}
+__load_kd_completion
+
 load_secret() {
     source "$HOME/.config/secrets/$1.env"
 }
