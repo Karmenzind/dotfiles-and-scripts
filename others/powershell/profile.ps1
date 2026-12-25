@@ -894,6 +894,21 @@ Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCount 1 -Act
         Write-Warning "PsFZF configuration skipped: $($_.Exception.Message)"
     }
 
+    # kd (command-line dictionary) prints its own completion script for flags
+    # and query words. Loaded here, after the first prompt, so that starting
+    # kd once does not add to the synchronous startup; skipped without kd.
+    $kdCommand = Get-Command kd -CommandType Application -ErrorAction SilentlyContinue
+    if ($kdCommand) {
+        try {
+            $kdCompletion = & $kdCommand.Source --completion pwsh 2>$null | Out-String
+            if ($LASTEXITCODE -eq 0 -and $kdCompletion.Trim()) {
+                Invoke-Expression $kdCompletion
+            }
+        } catch {
+            Write-Verbose "kd completion setup skipped: $($_.Exception.Message)"
+        }
+    }
+
     if ($null -ne $deferredTimer) {
         $deferredTimer.Stop()
         Write-Host "[profile] deferred modules: $($deferredTimer.ElapsedMilliseconds) ms"
