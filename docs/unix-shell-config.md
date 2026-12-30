@@ -57,6 +57,21 @@ inside tmux, but does not verify that the command exists. Unconditional values
 therefore make widgets such as `fzf-history-widget` fail instead of falling
 back to `fzf`.
 
+On macOS, `home_k/.zshrc` also clears both variables when a nonempty
+`RMUX` matches `TMUX` and the external `tmux` on PATH differs from
+`TMUX_PROGRAM`. The Homebrew PATH entry can precede RMUX's shim.
+`fzf-tmux` runs `tmux` by name, so it sends native tmux requests to an
+RMUX socket. Check `whence -p tmux` because Oh My Zsh aliases `tmux`.
+The [Neovim fix](nvim-cmp-tmux.md) covers only completion inside the editor.
+
+Verified on 2026-12-30 with zsh 5.9, fzf 0.74.4, RMUX 0.10.0 and tmux 3.8.
+In a fresh RMUX session, Ctrl-R printed `server exited unexpectedly`
+while the server still answered queries. With the guard, Ctrl-R opened
+inline history and Enter restored a test command. An isolated tmux server
+inheriting `RMUX` retained `-p 80%,60%` (options checked without an attached
+client). After upgrades, recheck the executable paths and test Ctrl-R
+with both variables enabled before retiring the guard.
+
 Before the split, bash sourced `fzf --zsh` from `shrc.ext` and reported a
 syntax error near an anonymous zsh function. `bash -n` did not catch the problem
 because the invalid code was generated and sourced only at runtime.

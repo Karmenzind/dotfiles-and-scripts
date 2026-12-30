@@ -96,7 +96,10 @@ if command -v fzf >/dev/null; then
   export FZF_DEFAULT_OPTS="${fzf_opts_basic} --inline-info --height 50% --reverse --border=horizontal --preview-window=down:50%:hidden --color fg:yellow,fg+:bright-yellow"
   export FZF_CTRL_T_OPTS="${fzf_opts_basic} --preview 'sh -c \"(bat --color=always --style=snip --theme=Github --line-range :40 {} || highlight -O ansi -l {} 2> /dev/null || cat {} || tree -C {}) 2> /dev/null | head -40\"'"
   export FZF_CTRL_R_OPTS="${fzf_opts_basic} --preview 'echo {} | bat --color=always --style=snip --theme=Github --language=zsh' --preview-window down:3:hidden:wrap"
-  if command -v fzf-tmux >/dev/null; then
+  # On macOS, Homebrew tmux can shadow RMUX's shim. fzf-tmux calls tmux by name.
+  if command -v fzf-tmux >/dev/null &&
+     ! [[ $OSTYPE == darwin* && -n $RMUX && $TMUX == "$RMUX" &&
+          ${commands[tmux]} != "$TMUX_PROGRAM" ]]; then
     export FZF_TMUX=1
     export FZF_TMUX_OPTS="-p 80%,60%"
   else
